@@ -1,0 +1,58 @@
+# Mercury Analytics - Git Ignore Rules
+#
+# TODO:
+# - Review exclusions when Docker, Airflow, dbt, and dashboard tooling are added.
+# - Keep source-controlled examples lightweight and free of sensitive values.
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.venv/
+venv/
+env/
+
+# Notebooks
+.ipynb_checkpoints/
+
+# DuckDB and local analytical storage
+*.duckdb
+*.duckdb.wal
+*.db
+*.sqlite
+*.sqlite3
+
+# Data files
+data/raw/*
+data/processed/*
+data/archive/*
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+!data/archive/.gitkeep
+
+# Logs and temporary files
+*.log
+tmp/
+temp/
+.DS_Store
+
+# IDE
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+.idea/
+
+# Build artifacts
+dist/
+build/
+*.egg-info/

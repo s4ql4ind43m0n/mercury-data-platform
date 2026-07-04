@@ -1,0 +1,19 @@
+# ============================================
+# Mercury Analytics
+# Core Dependencies
+# ============================================
+
+# Analytical database
+duckdb>=1.0.0
+
+# Environment configuration
+python-dotenv>=1.0.0
+
+# Data manipulation
+pandas>=2.2.0
+
+# Data generation
+faker>=37.0.0
+
+# Development utilities
+rich>=14.0.0
