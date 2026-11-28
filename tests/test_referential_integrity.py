@@ -18,6 +18,7 @@ FOREIGN_KEYS = [
     ("dim_customers", "region_id", "dim_regions", "region_id"),
     ("dim_products", "category_id", "dim_categories", "category_id"),
     ("dim_products", "supplier_id", "dim_suppliers", "supplier_id"),
+    ("dim_product_prices", "product_id", "dim_products", "product_id"),
     ("fact_sales", "order_date_key", "dim_date", "date_key"),
     ("fact_sales", "product_id", "dim_products", "product_id"),
     ("fact_sales", "customer_id", "dim_customers", "customer_id"),
@@ -39,10 +40,17 @@ FOREIGN_KEYS = [
 ]
 
 
+# References that the DDL documents but cannot declare (see the comment on
+# fact_sales.price_version_key in sql/ddl/schema.sql and ADR-005).
+UNDECLARED_KEYS = [
+    ("fact_sales", "price_version_key", "dim_product_prices", "price_version_key"),
+]
+
+
 @pytest.mark.parametrize(
     ("child", "column", "parent", "parent_column"),
-    FOREIGN_KEYS,
-    ids=[f"{c}.{col}->{p}" for c, col, p, _ in FOREIGN_KEYS],
+    FOREIGN_KEYS + UNDECLARED_KEYS,
+    ids=[f"{c}.{col}->{p}" for c, col, p, _ in FOREIGN_KEYS + UNDECLARED_KEYS],
 )
 def test_foreign_key_has_parent(con, child: str, column: str, parent: str, parent_column: str) -> None:
     orphans = scalar(
@@ -79,6 +87,7 @@ def test_every_staging_code_resolved(con) -> None:
         SELECT
             (SELECT COUNT(*) FROM stg_erp__order_lines WHERE product_id IS NULL)
           + (SELECT COUNT(*) FROM stg_erp__orders WHERE customer_id IS NULL)
+          + (SELECT COUNT(*) FROM stg_erp__price_changes WHERE product_id IS NULL)
           + (SELECT COUNT(*) FROM stg_pricefeed__competitor_prices
              WHERE competitor_id IS NULL OR product_id IS NULL OR region_id IS NULL)
         """,
