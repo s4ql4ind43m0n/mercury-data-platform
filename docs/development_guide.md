@@ -12,11 +12,15 @@ Create a local environment file from the template.
 cp .env.example .env
 ```
 
-Install Python dependencies after a virtual environment is created.
+Create the virtual environment, install the pinned dependencies, then run everything:
 
 ```bash
-pip install -r requirements.txt
+make setup   # .venv + pip install -r requirements.txt
+make all     # generate data, build data/processed/mercury.duckdb, run the tests
+make report  # print the analytics views
 ```
+
+To add a model: write the SQL file in the right layer, add its name to the ordered list in `config/constants.py`, and add tests for its grain, keys and totals.
 
 ## Development Standards
 
@@ -29,8 +33,6 @@ pip install -r requirements.txt
 
 ## TODO
 
-- Add DuckDB initialization instructions.
-- Add test execution instructions.
 - Add linting and formatting guidance.
 - Add contribution workflow.
 - Add release and deployment notes.

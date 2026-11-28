@@ -1,5 +1,13 @@
-"""Logging configuration placeholder for Mercury Analytics.
+"""Logging configuration shared by the pipeline entry points."""
 
-This module will eventually define consistent logging behavior for scripts,
-tests, and scheduled workflows.
-"""
+from __future__ import annotations
+
+import logging
+
+
+def configure_logging(level: int = logging.INFO) -> None:
+    logging.basicConfig(
+        level=level,
+        format="%(asctime)s %(levelname)-7s %(name)s: %(message)s",
+        datefmt="%H:%M:%S",
+    )

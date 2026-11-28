@@ -2,7 +2,7 @@
 
 ## Status
 
-Proposed
+Superseded by [ADR-004](ADR-004-full-refresh-sql-pipeline.md) (November 2026)
 
 ## Context
 
