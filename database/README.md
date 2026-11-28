@@ -1,19 +1,14 @@
 # Database
 
-## Purpose
+The local warehouse is a single DuckDB file, `data/processed/mercury.duckdb`, built by:
 
-This directory documents database assets and local analytical storage for Mercury Analytics.
+```bash
+make pipeline        # or: python -m etl.run_pipeline
+```
 
-## Scope
+- The file is rebuilt from scratch on every run (full refresh) and is git-ignored.
+- Override the location with `MERCURY_DUCKDB_PATH` (see `.env.example`).
+- Open it read-only for analysis, for example `duckdb -readonly data/processed/mercury.duckdb`.
+- Schema: `sql/ddl/schema.sql`. Relations by layer: README "Tables" section.
 
-- DuckDB database files generated during local development
-- MotherDuck connection notes
-- Future schema initialization guidance
-- Database-related operational documentation
-
-## TODO
-
-- [ ] Define local DuckDB initialization process.
-- [ ] Document MotherDuck connection strategy.
-- [ ] Add database naming conventions.
-- [ ] Add backup and cleanup guidance.
+Not done yet: a MotherDuck target (the `MOTHERDUCK_*` variables are reserved but unused).

@@ -1,5 +1,50 @@
-"""Project constants placeholder for Mercury Analytics.
+"""Stable, non-secret constants shared by the pipeline and tests."""
 
-This module will eventually contain stable, non-secret constants shared across
-local tooling, orchestration entry points, and validation workflows.
-"""
+from __future__ import annotations
+
+from pathlib import Path
+
+SQL_DIR = Path("sql")
+RAW_DIR = Path("data/raw")
+
+# Execution order matters: later models join to earlier ones.
+STAGING_MODELS: tuple[str, ...] = (
+    "stg_erp__regions",
+    "stg_erp__categories",
+    "stg_erp__suppliers",
+    "stg_erp__warehouses",
+    "stg_erp__customers",
+    "stg_erp__products",
+    "stg_erp__promotions",
+    "stg_erp__orders",
+    "stg_erp__order_lines",
+    "stg_erp__returns",
+    "stg_erp__inventory_snapshots",
+    "stg_pricefeed__competitors",
+    "stg_pricefeed__competitor_prices",
+)
+
+# Dimensions before facts; fact_returns after fact_sales (it looks up sales_id).
+WAREHOUSE_MODELS: tuple[str, ...] = (
+    "dim_date",
+    "dim_categories",
+    "dim_suppliers",
+    "dim_regions",
+    "dim_warehouses",
+    "dim_competitors",
+    "dim_promotions",
+    "dim_customers",
+    "dim_products",
+    "fact_sales",
+    "fact_returns",
+    "fact_inventory_snapshot",
+    "fact_competitor_prices",
+)
+
+ANALYTICS_MODELS: tuple[str, ...] = (
+    "sales_monthly_performance",
+    "pricing_margin_by_category",
+    "pricing_competitor_price_gap",
+    "inventory_reorder_alerts",
+    "promotion_effectiveness",
+)

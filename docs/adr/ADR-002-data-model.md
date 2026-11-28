@@ -2,7 +2,7 @@
 
 ## Status
 
-Proposed
+Proposed. The star schema in `sql/ddl/schema.sql` (9 dimensions, 4 facts) implements it; see the data dictionary.
 
 ## Context
 
