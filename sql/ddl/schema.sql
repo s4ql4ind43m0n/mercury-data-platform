@@ -138,7 +138,29 @@ CREATE TABLE IF NOT EXISTS dim_products (
 );
 
 COMMENT ON TABLE dim_products IS
-    'Product master dimension used for sales, inventory, promotion, and competitor pricing analysis.';
+    'Product master dimension used for sales, inventory, promotion, and competitor pricing analysis. Type 1: holds the current list price and standard cost; history is in dim_product_prices.';
+
+CREATE TABLE IF NOT EXISTS dim_product_prices (
+    price_version_key BIGINT PRIMARY KEY,
+    product_id BIGINT NOT NULL,
+    version_number INTEGER NOT NULL,
+    list_price DECIMAL(18, 4) NOT NULL,
+    standard_cost DECIMAL(18, 4) NOT NULL,
+    valid_from DATE NOT NULL,
+    valid_to DATE NOT NULL,
+    is_current BOOLEAN NOT NULL,
+    change_reason VARCHAR NOT NULL,
+    price_change_id VARCHAR,
+    UNIQUE (product_id, valid_from),
+    UNIQUE (product_id, version_number),
+    CHECK (valid_from <= valid_to),
+    CHECK (list_price > 0 AND standard_cost > 0),
+    CHECK (is_current = (valid_to = DATE '9999-12-31')),
+    FOREIGN KEY (product_id) REFERENCES dim_products (product_id)
+);
+
+COMMENT ON TABLE dim_product_prices IS
+    'Product price history, slowly changing dimension type 2: one row per product and price version, valid from valid_from to valid_to inclusive.';
 
 CREATE TABLE IF NOT EXISTS fact_sales (
     sales_id BIGINT PRIMARY KEY,
@@ -153,6 +175,10 @@ CREATE TABLE IF NOT EXISTS fact_sales (
     unit_price DECIMAL(18, 4) NOT NULL,
     unit_cost DECIMAL(18, 4) NOT NULL,
     discount_amount DECIMAL(18, 4) NOT NULL,
+    -- References dim_product_prices; not declared as a FOREIGN KEY because DuckDB
+    -- rejects in-place updates of referenced rows, which closing an SCD2 version
+    -- needs (see ADR-005). tests/test_referential_integrity.py checks it.
+    price_version_key BIGINT NOT NULL,
     created_at TIMESTAMP NOT NULL,
     FOREIGN KEY (order_date_key) REFERENCES dim_date (date_key),
     FOREIGN KEY (product_id) REFERENCES dim_products (product_id),
@@ -227,3 +253,4 @@ CREATE TABLE IF NOT EXISTS fact_competitor_prices (
 
 COMMENT ON TABLE fact_competitor_prices IS
     'Competitor price observation fact table used to compare market prices and detect pricing pressure.';
+

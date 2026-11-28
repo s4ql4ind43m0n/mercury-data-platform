@@ -15,6 +15,7 @@ STAGING_MODELS: tuple[str, ...] = (
     "stg_erp__warehouses",
     "stg_erp__customers",
     "stg_erp__products",
+    "stg_erp__price_changes",
     "stg_erp__promotions",
     "stg_erp__orders",
     "stg_erp__order_lines",
@@ -24,7 +25,8 @@ STAGING_MODELS: tuple[str, ...] = (
     "stg_pricefeed__competitor_prices",
 )
 
-# Dimensions before facts; fact_returns after fact_sales (it looks up sales_id).
+# Dimensions before facts; dim_product_prices after dim_products; fact_returns
+# after fact_sales (it looks up sales_id).
 WAREHOUSE_MODELS: tuple[str, ...] = (
     "dim_date",
     "dim_categories",
@@ -35,6 +37,7 @@ WAREHOUSE_MODELS: tuple[str, ...] = (
     "dim_promotions",
     "dim_customers",
     "dim_products",
+    "dim_product_prices",
     "fact_sales",
     "fact_returns",
     "fact_inventory_snapshot",
