@@ -59,12 +59,44 @@ def test_staged_order_lines_match_latest_raw_copy(con, build) -> None:
     assert staged == raw_totals
 
 
-def test_unit_cost_is_the_product_standard_cost(con) -> None:
+def test_unit_cost_is_the_standard_cost_valid_on_the_order_date(con) -> None:
     mismatches = scalar(
         con,
         """
-        SELECT COUNT(*) FROM fact_sales f JOIN dim_products p ON f.product_id = p.product_id
-        WHERE f.unit_cost <> p.standard_cost
+        SELECT COUNT(*)
+        FROM fact_sales f
+        JOIN dim_date d ON f.order_date_key = d.date_key
+        JOIN dim_product_prices v
+          ON v.product_id = f.product_id AND d.full_date BETWEEN v.valid_from AND v.valid_to
+        WHERE f.unit_cost <> v.standard_cost
         """,
     )
     assert mismatches == 0
+
+
+def test_inventory_unit_cost_is_the_standard_cost_valid_on_the_snapshot_date(con) -> None:
+    mismatches = scalar(
+        con,
+        """
+        SELECT COUNT(*)
+        FROM fact_inventory_snapshot i
+        JOIN dim_date d ON i.snapshot_date_key = d.date_key
+        JOIN dim_product_prices v
+          ON v.product_id = i.product_id AND d.full_date BETWEEN v.valid_from AND v.valid_to
+        WHERE i.unit_cost <> v.standard_cost
+        """,
+    )
+    assert mismatches == 0
+
+
+def test_staged_price_changes_match_latest_raw_copy_of_real_changes(con, build) -> None:
+    raw = f"read_csv('{build.raw('erp__price_changes.csv')}', header = true, all_varchar = true)"
+    raw_totals = con.execute(
+        f"""
+        SELECT COUNT(*), SUM(CAST(new_list_price AS DECIMAL(18, 4))), SUM(CAST(new_standard_cost AS DECIMAL(18, 4)))
+        FROM (SELECT DISTINCT * EXCLUDE (extracted_at) FROM {raw})
+        WHERE old_list_price <> new_list_price OR old_standard_cost <> new_standard_cost
+        """
+    ).fetchone()
+    staged = con.execute("SELECT COUNT(*), SUM(new_list_price), SUM(new_standard_cost) FROM stg_erp__price_changes").fetchone()
+    assert staged == raw_totals
