@@ -10,7 +10,7 @@ SELECT
     CAST(i.qty_reserved AS INTEGER)              AS quantity_reserved,
     CAST(i.qty_on_hand AS INTEGER) - CAST(i.qty_reserved AS INTEGER) AS quantity_available,
     CAST(i.reorder_point AS INTEGER)             AS reorder_point
-FROM read_csv('data/raw/erp__inventory_snapshots.csv', header = true, all_varchar = true) AS i
+FROM read_csv(COALESCE(getvariable('mercury_raw_dir'), 'data/raw') || '/erp__inventory_snapshots.csv', header = true, all_varchar = true) AS i
 LEFT JOIN stg_erp__warehouses AS w
     ON UPPER(TRIM(i.warehouse_code)) = w.warehouse_code
 LEFT JOIN stg_erp__products AS p

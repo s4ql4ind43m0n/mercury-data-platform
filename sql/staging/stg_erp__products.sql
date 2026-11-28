@@ -14,6 +14,6 @@ SELECT
     CAST(p.demand_score AS INTEGER)              AS demand_score,
     CAST(p.created_at AS TIMESTAMP)              AS created_at,
     CAST(p.updated_at AS TIMESTAMP)              AS updated_at
-FROM read_csv('data/raw/erp__products.csv', header = true, all_varchar = true) AS p
+FROM read_csv(COALESCE(getvariable('mercury_raw_dir'), 'data/raw') || '/erp__products.csv', header = true, all_varchar = true) AS p
 LEFT JOIN stg_erp__categories AS c
     ON TRIM(p.category) = c.category_name;

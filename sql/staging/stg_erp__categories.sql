@@ -3,7 +3,7 @@
 CREATE OR REPLACE TABLE stg_erp__categories AS
 WITH source AS (
     SELECT *
-    FROM read_csv('data/raw/erp__categories.csv', header = true, all_varchar = true)
+    FROM read_csv(COALESCE(getvariable('mercury_raw_dir'), 'data/raw') || '/erp__categories.csv', header = true, all_varchar = true)
 )
 SELECT
     CAST(child.category_id AS BIGINT)    AS category_id,

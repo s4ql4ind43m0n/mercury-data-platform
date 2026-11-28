@@ -10,4 +10,4 @@ SELECT
     LOWER(TRIM(contact_email))           AS contact_email,
     CAST(created_at AS TIMESTAMP)        AS created_at,
     CAST(updated_at AS TIMESTAMP)        AS updated_at
-FROM read_csv('data/raw/erp__suppliers.csv', header = true, all_varchar = true);
+FROM read_csv(COALESCE(getvariable('mercury_raw_dir'), 'data/raw') || '/erp__suppliers.csv', header = true, all_varchar = true);
