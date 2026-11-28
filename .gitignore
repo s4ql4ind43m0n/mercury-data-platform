@@ -1,8 +1,7 @@
 # Mercury Analytics - Git Ignore Rules
 #
-# TODO:
-# - Review exclusions when Docker, Airflow, dbt, and dashboard tooling are added.
-# - Keep source-controlled examples lightweight and free of sensitive values.
+# Generated data (data/raw CSVs, data/processed DuckDB file) is never committed;
+# `make pipeline` recreates it deterministically.
 
 # Environment files
 .env
@@ -35,10 +34,8 @@ env/
 # Data files
 data/raw/*
 data/processed/*
-data/archive/*
 !data/raw/.gitkeep
 !data/processed/.gitkeep
-!data/archive/.gitkeep
 
 # Logs and temporary files
 *.log

@@ -6,7 +6,7 @@ This document describes the intended technical architecture for Mercury Analytic
 
 ## Current State
 
-Mercury Analytics starts as a local DuckDB-based analytical platform with a SQL-first transformation workflow.
+As of November 2026 the platform runs end to end locally: synthetic ERP and price-feed extracts land as CSV in `data/raw`, 13 staging models type and clean them, 13 warehouse loads populate the star schema in `sql/ddl/schema.sql`, and 5 analytics views answer pricing questions. `etl/run_pipeline.py` rebuilds `data/processed/mercury.duckdb` from scratch on every run and a pytest suite checks the result (see ADR-004 and the README).
 
 ## Target State
 
@@ -31,8 +31,7 @@ The platform is expected to support:
 
 ## TODO
 
-- Define source systems.
-- Define data contracts.
+- Define real source systems and data contracts (the current sources are synthetic).
 - Define refresh cadence.
 - Define deployment model.
 - Define observability expectations.

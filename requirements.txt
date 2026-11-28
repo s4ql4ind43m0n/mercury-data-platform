@@ -1,19 +1,15 @@
-# ============================================
-# Mercury Analytics
-# Core Dependencies
-# ============================================
+# Mercury Analytics dependencies (pinned for reproducible output).
+# Python 3.12 or newer.
 
 # Analytical database
-duckdb>=1.0.0
+duckdb==2.0.1
 
-# Environment configuration
-python-dotenv>=1.0.0
+# Synthetic data generation
+numpy==2.5.5
+pandas==3.1.1
 
-# Data manipulation
-pandas>=2.2.0
+# Environment configuration (optional .env loading)
+python-dotenv==1.2.4
 
-# Data generation
-faker>=37.0.0
-
-# Development utilities
-rich>=14.0.0
+# Data-quality tests
+pytest==9.2.0
