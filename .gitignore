@@ -49,7 +49,9 @@ temp/
 !.vscode/settings.json
 .idea/
 
-# Build artifacts
+# Build artifacts (site/: generated dashboard, reports/: pytest JUnit XML)
+site/
+reports/
 dist/
 build/
 *.egg-info/
