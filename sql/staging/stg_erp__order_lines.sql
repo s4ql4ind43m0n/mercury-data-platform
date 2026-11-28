@@ -14,7 +14,7 @@ WITH source AS (
         NULLIF(UPPER(TRIM(promotion_code)), '')             AS promotion_code,
         CAST(discount_amount AS DECIMAL(18, 4))             AS discount_amount,
         CAST(extracted_at AS TIMESTAMP)                     AS extracted_at
-    FROM read_csv('data/raw/erp__order_lines.csv', header = true, all_varchar = true)
+    FROM read_csv(COALESCE(getvariable('mercury_raw_dir'), 'data/raw') || '/erp__order_lines.csv', header = true, all_varchar = true)
 ),
 deduplicated AS (
     SELECT

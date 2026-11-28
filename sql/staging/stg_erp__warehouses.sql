@@ -9,6 +9,6 @@ SELECT
     UPPER(TRIM(w.status))                AS warehouse_status,
     CAST(w.created_at AS TIMESTAMP)      AS created_at,
     CAST(w.updated_at AS TIMESTAMP)      AS updated_at
-FROM read_csv('data/raw/erp__warehouses.csv', header = true, all_varchar = true) AS w
+FROM read_csv(COALESCE(getvariable('mercury_raw_dir'), 'data/raw') || '/erp__warehouses.csv', header = true, all_varchar = true) AS w
 LEFT JOIN stg_erp__regions AS r
     ON UPPER(TRIM(w.region_code)) = r.region_code;

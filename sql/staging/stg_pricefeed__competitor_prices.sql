@@ -22,7 +22,7 @@ WITH source AS (
         END                                                                  AS availability_status,
         TRIM(source_url)                                                     AS source_url,
         CAST(observed_at AS TIMESTAMP)                                       AS observed_at
-    FROM read_csv('data/raw/pricefeed__competitor_prices.csv', header = true, all_varchar = true)
+    FROM read_csv(COALESCE(getvariable('mercury_raw_dir'), 'data/raw') || '/pricefeed__competitor_prices.csv', header = true, all_varchar = true)
 ),
 deduplicated AS (
     SELECT DISTINCT * FROM source

@@ -9,4 +9,4 @@ SELECT
     UPPER(TRIM(status))                  AS competitor_status,
     CAST(created_at AS TIMESTAMP)        AS created_at,
     CAST(updated_at AS TIMESTAMP)        AS updated_at
-FROM read_csv('data/raw/pricefeed__competitors.csv', header = true, all_varchar = true);
+FROM read_csv(COALESCE(getvariable('mercury_raw_dir'), 'data/raw') || '/pricefeed__competitors.csv', header = true, all_varchar = true);
