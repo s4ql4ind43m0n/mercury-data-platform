@@ -254,3 +254,20 @@ CREATE TABLE IF NOT EXISTS fact_competitor_prices (
 COMMENT ON TABLE fact_competitor_prices IS
     'Competitor price observation fact table used to compare market prices and detect pricing pressure.';
 
+-- Pipeline metadata ------------------------------------------------------------
+
+CREATE TABLE IF NOT EXISTS etl_load_state (
+    batch_id VARCHAR NOT NULL,
+    table_name VARCHAR NOT NULL,
+    load_mode VARCHAR NOT NULL,
+    rows_inserted BIGINT NOT NULL,
+    rows_updated BIGINT NOT NULL,
+    row_count_after BIGINT NOT NULL,
+    high_watermark TIMESTAMP,
+    loaded_at TIMESTAMP NOT NULL,
+    PRIMARY KEY (batch_id, table_name),
+    CHECK (load_mode IN ('full', 'incremental'))
+);
+
+COMMENT ON TABLE etl_load_state IS
+    'One row per load and warehouse table: rows inserted and updated, and the high watermark (latest event time) after the load. Incremental runs read it to skip batches already loaded.';

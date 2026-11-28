@@ -11,6 +11,6 @@ SELECT
     UPPER(TRIM(c.status))                AS customer_status,
     CAST(c.created_at AS TIMESTAMP)      AS created_at,
     CAST(c.updated_at AS TIMESTAMP)      AS updated_at
-FROM read_csv('data/raw/erp__customers.csv', header = true, all_varchar = true) AS c
+FROM read_csv(COALESCE(getvariable('mercury_raw_dir'), 'data/raw') || '/erp__customers.csv', header = true, all_varchar = true) AS c
 LEFT JOIN stg_erp__regions AS r
     ON UPPER(TRIM(c.region_code)) = r.region_code;

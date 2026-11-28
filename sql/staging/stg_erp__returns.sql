@@ -9,4 +9,4 @@ SELECT
     CAST(quantity_returned AS INTEGER)           AS quantity_returned,
     CAST(refund_unit_amount AS DECIMAL(18, 4))   AS refund_unit_amount,
     NULLIF(TRIM(reason), '')                     AS return_reason
-FROM read_csv('data/raw/erp__returns.csv', header = true, all_varchar = true);
+FROM read_csv(COALESCE(getvariable('mercury_raw_dir'), 'data/raw') || '/erp__returns.csv', header = true, all_varchar = true);

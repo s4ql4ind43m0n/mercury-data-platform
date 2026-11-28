@@ -1,13 +1,11 @@
 -- Warehouse: calendar dimension (dim_date).
+-- The row logic is a table macro so the incremental load (sql/incremental/dim_date.sql)
+-- extends the calendar with exactly the same columns.
 -- Covers every date referenced in staging: orders, returns, inventory
 -- snapshots, competitor observations and promotion windows.
 -- Assumption: the fiscal year starts on 1 July and is named after the calendar
 -- year in which it ends (July 2025 is FY2026 Q1). Change it here if needed.
-INSERT INTO dim_date (
-    date_key, full_date, day_of_week, day_name, day_of_month, week_of_year,
-    month_number, month_name, quarter_number, year_number, fiscal_year,
-    fiscal_quarter, is_weekend
-)
+CREATE OR REPLACE MACRO dim_date_rows(first_date, last_date) AS TABLE
 SELECT
     CAST(strftime(full_date, '%Y%m%d') AS INTEGER)                  AS date_key,
     full_date,
@@ -24,16 +22,30 @@ SELECT
     isodow(full_date) IN (6, 7)                                     AS is_weekend
 FROM (
     SELECT CAST(unnest(generate_series(first_date, last_date, INTERVAL 1 DAY)) AS DATE) AS full_date
-    FROM (
-        SELECT MIN(d) AS first_date, MAX(d) AS last_date
-        FROM (
-            SELECT order_date AS d FROM stg_erp__orders
-            UNION ALL SELECT return_date FROM stg_erp__returns
-            UNION ALL SELECT snapshot_date FROM stg_erp__inventory_snapshots
-            UNION ALL SELECT observed_date FROM stg_pricefeed__competitor_prices
-            UNION ALL SELECT start_date FROM stg_erp__promotions
-            UNION ALL SELECT end_date FROM stg_erp__promotions
-        ) AS all_dates
-    ) AS bounds
 ) AS calendar
 ORDER BY full_date;
+
+INSERT INTO dim_date (
+    date_key, full_date, day_of_week, day_name, day_of_month, week_of_year,
+    month_number, month_name, quarter_number, year_number, fiscal_year,
+    fiscal_quarter, is_weekend
+)
+SELECT *
+FROM dim_date_rows(
+    (SELECT MIN(d) FROM (
+        SELECT order_date AS d FROM stg_erp__orders
+        UNION ALL SELECT return_date FROM stg_erp__returns
+        UNION ALL SELECT snapshot_date FROM stg_erp__inventory_snapshots
+        UNION ALL SELECT observed_date FROM stg_pricefeed__competitor_prices
+        UNION ALL SELECT start_date FROM stg_erp__promotions
+        UNION ALL SELECT end_date FROM stg_erp__promotions
+    )),
+    (SELECT MAX(d) FROM (
+        SELECT order_date AS d FROM stg_erp__orders
+        UNION ALL SELECT return_date FROM stg_erp__returns
+        UNION ALL SELECT snapshot_date FROM stg_erp__inventory_snapshots
+        UNION ALL SELECT observed_date FROM stg_pricefeed__competitor_prices
+        UNION ALL SELECT start_date FROM stg_erp__promotions
+        UNION ALL SELECT end_date FROM stg_erp__promotions
+    ))
+);
