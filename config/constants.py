@@ -50,6 +50,9 @@ ANALYTICS_MODELS: tuple[str, ...] = (
     "pricing_competitor_price_gap",
     "inventory_reorder_alerts",
     "promotion_effectiveness",
+    "pricing_price_change_impact",
+    "pricing_competitor_gap_trend",
+    "pricing_realized_vs_list",
 )
 
 # Incremental mode: a batch folder (data/raw/batches/<YYYY-MM>) holds these
