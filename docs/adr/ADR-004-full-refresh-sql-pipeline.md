@@ -19,6 +19,10 @@ The warehouse schema existed (`sql/ddl/schema.sql`) but nothing populated it, so
 ## Consequences
 
 - Any clone can reproduce the warehouse and the README figures exactly with `make all`.
-- Full refresh does not exercise incremental-load logic; that remains on the roadmap.
+- Full refresh does not exercise incremental-load logic (added later, see ADR-006).
 - Some SQL uses DuckDB functions (`read_csv`, `generate_series`, date helpers); porting to PostgreSQL would need those replaced.
 - Findings from the analytics views describe the synthetic scenario, not a real business.
+
+## Update (November 2026)
+
+Full refresh remains the default. An incremental mode was added later; see [ADR-006](ADR-006-incremental-loading.md). Price history is in [ADR-005](ADR-005-scd2-price-history.md).
