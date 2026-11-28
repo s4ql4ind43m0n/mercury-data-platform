@@ -12,10 +12,13 @@ from datetime import date, timedelta
 import numpy as np
 import pandas as pd
 
+from data_generator.pricing import PriceBook
 from data_generator.reference import COMPETITORS, PROMOTIONS, REGIONS, WAREHOUSES
 
-YEAR_START = date(2025, 1, 1)
-YEAR_END = date(2025, 12, 31)
+# The simulation always runs over the whole horizon; extracts and batches are
+# cut from it by event date (see data_generator/generate.py).
+SIM_START = date(2025, 1, 1)
+SIM_END = date(2026, 1, 31)
 
 # Relative order volume by month (August: back to school; November and December: holidays).
 MONTH_FACTOR = {1: 0.9, 2: 0.8, 3: 0.9, 4: 0.9, 5: 0.95, 6: 0.9, 7: 0.95, 8: 1.15, 9: 0.95, 10: 1.0, 11: 1.35, 12: 1.5}
@@ -54,10 +57,14 @@ def generate_orders(
     rng: np.random.Generator,
     products: pd.DataFrame,
     customers: pd.DataFrame,
+    book: PriceBook,
 ) -> tuple[pd.DataFrame, pd.DataFrame]:
-    """Return (orders, order_lines) for calendar year 2025."""
-    weights = products["demand_score"].to_numpy(dtype=float) ** 2
-    weights = weights / weights.sum()
+    """Return (orders, order_lines) over the simulation horizon.
+
+    Each line is priced at the list price valid on the order date, and the
+    product mix shifts with price changes (constant elasticity per category).
+    """
+    base_weights = products["demand_score"].to_numpy(dtype=float) ** 2
     customer_codes = customers["customer_code"].to_numpy()
     customer_segments = dict(zip(customers["customer_code"], customers["segment"], strict=True))
 
@@ -65,7 +72,9 @@ def generate_orders(
     lines: list[dict[str, object]] = []
     order_number = 0
 
-    for day in _days(YEAR_START, YEAR_END):
+    for day in _days(SIM_START, SIM_END):
+        weights = base_weights * book.demand_multiplier(day)
+        weights = weights / weights.sum()
         promo = _active_promotion(day)
         expected = BASE_ORDERS_PER_DAY * MONTH_FACTOR[day.month]
         expected *= 1.15 if day.weekday() >= 5 else 1.0
@@ -93,7 +102,7 @@ def generate_orders(
             for line_number, idx in enumerate(picks, start=1):
                 product = products.iloc[int(idx)]
                 quantity = int(rng.integers(low, high + 1))
-                unit_price = float(product["estimated_price"])
+                unit_price = book.list_price(day, int(idx))
                 promotion_code = ""
                 discount = 0.0
                 if promo and rng.random() < 0.7:
@@ -140,12 +149,16 @@ def generate_returns(
     category_by_sku = dict(zip(products["sku"], products["category"], strict=True))
     rows = []
     return_id = 900000
+    horizon_end = pd.Timestamp(SIM_END) + pd.Timedelta(days=1)
     for line in lines.itertuples(index=False):
         if rng.random() >= RETURN_RATE[category_by_sku[line.product_sku]]:
             continue
-        return_id += 1
         return_ts = pd.Timestamp(line.order_ts) + pd.Timedelta(days=int(rng.integers(3, 31)), hours=int(rng.integers(0, 8)))
         quantity_returned = int(rng.integers(1, line.quantity + 1))
+        reason = str(rng.choice(RETURN_REASONS, p=RETURN_REASON_WEIGHTS))
+        if return_ts >= horizon_end:
+            continue  # has not happened yet at the end of the horizon
+        return_id += 1
         refund_unit = round(line.unit_price - line.discount_amount / line.quantity, 2)
         rows.append(
             {
@@ -154,7 +167,7 @@ def generate_returns(
                 "return_ts": return_ts.strftime("%Y-%m-%d %H:%M:%S"),
                 "quantity_returned": quantity_returned,
                 "refund_unit_amount": refund_unit,
-                "reason": str(rng.choice(RETURN_REASONS, p=RETURN_REASON_WEIGHTS)),
+                "reason": reason,
             }
         )
     return pd.DataFrame(rows)
@@ -162,7 +175,7 @@ def generate_returns(
 
 def generate_inventory_snapshots(rng: np.random.Generator, products: pd.DataFrame) -> pd.DataFrame:
     """Weekly (Sunday) stock positions per product and warehouse."""
-    sundays = [d for d in _days(YEAR_START, YEAR_END) if d.weekday() == 6]
+    sundays = [d for d in _days(SIM_START, SIM_END) if d.weekday() == 6]
     rows = []
     for warehouse in WAREHOUSES:
         for product in products.itertuples(index=False):
@@ -195,7 +208,7 @@ def _price_text(value: float) -> str:
 
 def generate_competitor_prices(rng: np.random.Generator, products: pd.DataFrame) -> pd.DataFrame:
     """Weekly (Wednesday) price observations from a third-party price feed."""
-    wednesdays = [d for d in _days(YEAR_START, YEAR_END) if d.weekday() == 2]
+    wednesdays = [d for d in _days(SIM_START, SIM_END) if d.weekday() == 2]
     region_codes = {r["region_code"] for r in REGIONS}
     rows = []
     for competitor in COMPETITORS:
